@@ -1,16 +1,55 @@
-import { Link } from "react-router-dom";
+
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "./Login.css";
 
 function Login() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Login form submitted");
+    setError("");
+
+    // Get registered users
+    const storedUsers = JSON.parse(
+      localStorage.getItem("users") || "[]"
+    );
+
+    // Find matching user
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = storedUsers.find(
+      (item) =>
+        item.email === normalizedEmail &&
+        item.password === password
+    );
+
+    // Invalid credentials
+    if (!user) {
+      setError("Invalid email or password!");
+      return;
+    }
+
+    // Save logged-in user
+    localStorage.setItem(
+      "loggedInUser",
+      JSON.stringify(user)
+    );
+
+    // Navigate according to role
+    if (user.role === "admin") {
+      navigate("/admin-dashboard");
+    } else if (user.role === "employee") {
+      navigate("/Employee-dashboard");
+    } else {
+      setError("Invalid user role!");
+    }
   };
 
   return (
@@ -19,7 +58,9 @@ function Login() {
 
         <div className="login-header">
           <h1>Welcome Back!</h1>
-          <p>Login to your Smart Leave Management account</p>
+          <p>
+            Login to your Smart Leave Management account
+          </p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -28,6 +69,7 @@ function Login() {
             <label htmlFor="email">Email Address</label>
             <input
               id="email"
+               name="email"
               type="email"
               placeholder="Enter your email"
               value={email}
@@ -42,6 +84,7 @@ function Login() {
             <div className="password-wrapper">
               <input
                 id="password"
+                 name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
@@ -52,7 +95,9 @@ function Login() {
               <button
                 type="button"
                 className="toggle-password"
-                onClick={() => setShowPassword(!showPassword)}
+                onClick={() =>
+                  setShowPassword(!showPassword)
+                }
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -64,17 +109,31 @@ function Login() {
               <input
                 type="checkbox"
                 checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
+                onChange={(e) =>
+                  setRememberMe(e.target.checked)
+                }
               />
               Remember me
             </label>
 
-            <a href="#" onClick={(e) => e.preventDefault()}>
+            <a
+              href="#"
+              onClick={(e) => e.preventDefault()}
+            >
               Forgot password?
             </a>
           </div>
 
-          <button type="submit" className="login-button">
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="login-button"
+          >
             Login
           </button>
 
