@@ -1,6 +1,9 @@
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const dotenv=require("dotenv")
+const connectDB=require("./config/db")
+dotenv.config();
+connectDB();
 
 const app = express();
 
@@ -12,6 +15,7 @@ app.get("/", (req, res) => {
     message: "Smart Leave Management backend is running"
   });
 });
+
 
 const PORT = process.env.PORT || 5000;
 
