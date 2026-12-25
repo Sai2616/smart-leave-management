@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { registerUser } from "../services/authService";
 import "./Register.css";
 
 function Register() {
@@ -9,10 +10,12 @@ function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -24,52 +27,43 @@ function Register() {
       return;
     }
 
-    // Step 2: Get existing users
-    const existingUsers = JSON.parse(
-      localStorage.getItem("users") || "[]"
-    );
-
-    // Step 3: Normalise email
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Step 4: Check duplicate email
-    const userExists = existingUsers.some(
-      (user) => user.email === normalizedEmail
-    );
-
-    if (userExists) {
-      setError("This email is already registered!");
-      return;
-    }
-
-    // Step 5: Create employee account
+    // Step 2: Prepare employee data
     const newUser = {
       name: name.trim(),
-      email: normalizedEmail,
-      password: password,
-      role: "employee"
+      email: email.trim().toLowerCase(),
+      password: password
     };
 
-    // Step 6: Save user
-    const updatedUsers = [
-      ...existingUsers,
-      newUser
-    ];
+    try {
+      // Step 3: Start loading
+      setLoading(true);
 
-    localStorage.setItem(
-      "users",
-      JSON.stringify(updatedUsers)
-    );
+      // Step 4: Call backend registration API
+      const response = await registerUser(newUser);
 
-    // Step 7: Success message
-    setSuccess("Registration successful! Please login.");
+      // Step 5: Display success message
+      setSuccess(
+        response.message ||
+        "Registration successful! Please login."
+      );
 
-    // Clear form
-    setName("");
-    setEmail("");
-    setPassword("");
-    setConfirmPassword("");
-    setShowPassword(false);
+      // Step 6: Clear form
+      setName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setShowPassword(false);
+
+    } catch (error) {
+      // Step 7: Handle backend errors
+      setError(
+        error.message || "Registration failed. Please try again."
+      );
+
+    } finally {
+      // Step 8: Stop loading
+      setLoading(false);
+    }
   };
 
   return (
@@ -168,8 +162,9 @@ function Register() {
           <button
             type="submit"
             className="register-button"
+            disabled={loading}
           >
-            Create Account
+            {loading ? "Registering..." : "Create Account"}
           </button>
 
         </form>
