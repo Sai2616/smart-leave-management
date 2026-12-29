@@ -27,7 +27,7 @@ function Register() {
       return;
     }
 
-    // Step 2: Prepare employee data
+    // Step 2: Prepare user data
     const newUser = {
       name: name.trim(),
       email: email.trim().toLowerCase(),
@@ -38,16 +38,15 @@ function Register() {
       // Step 3: Start loading
       setLoading(true);
 
-      // Step 4: Call backend registration API
+      // Step 4: Send registration data to backend
       const response = await registerUser(newUser);
 
-      // Step 5: Display success message
+      // Step 5: Show success message
       setSuccess(
-        response.message ||
-        "Registration successful! Please login."
+        response.message || "Registration successful! Please login."
       );
 
-      // Step 6: Clear form
+      // Step 6: Clear form fields
       setName("");
       setEmail("");
       setPassword("");
@@ -55,7 +54,7 @@ function Register() {
       setShowPassword(false);
 
     } catch (error) {
-      // Step 7: Handle backend errors
+      // Step 7: Display error from backend
       setError(
         error.message || "Registration failed. Please try again."
       );
@@ -83,6 +82,7 @@ function Register() {
             <label htmlFor="name">Full Name</label>
             <input
               id="name"
+              name="name"
               type="text"
               placeholder="Enter your full name"
               value={name}
@@ -95,6 +95,7 @@ function Register() {
             <label htmlFor="email">Email Address</label>
             <input
               id="email"
+              name="email"
               type="email"
               placeholder="Enter your email"
               value={email}
@@ -109,6 +110,7 @@ function Register() {
             <div className="register-password-wrapper">
               <input
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Create a password"
                 value={password}
@@ -120,9 +122,7 @@ function Register() {
               <button
                 type="button"
                 className="register-toggle-password"
-                onClick={() =>
-                  setShowPassword(!showPassword)
-                }
+                onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -136,12 +136,11 @@ function Register() {
 
             <input
               id="confirmPassword"
+              name="confirmPassword"
               type={showPassword ? "text" : "password"}
               placeholder="Confirm your password"
               value={confirmPassword}
-              onChange={(e) =>
-                setConfirmPassword(e.target.value)
-              }
+              onChange={(e) => setConfirmPassword(e.target.value)}
               required
               minLength={8}
             />

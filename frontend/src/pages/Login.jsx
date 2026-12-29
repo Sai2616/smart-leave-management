@@ -1,6 +1,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { loginUser } from "../services/authService";
 import "./Login.css";
 
 function Login() {
@@ -11,44 +12,60 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
 
-    // Get registered users
-    const storedUsers = JSON.parse(
-      localStorage.getItem("users") || "[]"
-    );
+    // Step 1: Prepare login data
+    const userData = {
+      email: email.trim().toLowerCase(),
+      password: password
+    };
 
-    // Find matching user
-    const normalizedEmail = email.trim().toLowerCase();
+    try {
+      // Step 2: Start loading
+      setLoading(true);
 
-    const user = storedUsers.find(
-      (item) =>
-        item.email === normalizedEmail &&
-        item.password === password
-    );
+      // Step 3: Send login request to backend
+      const response = await loginUser(userData);
 
-    // Invalid credentials
-    if (!user) {
-      setError("Invalid email or password!");
-      return;
-    }
+      // Step 4: Extract user and token
+      const { token, user } = response;
 
-    // Save logged-in user
-    localStorage.setItem(
-      "loggedInUser",
-      JSON.stringify(user)
-    );
+      // Step 5: Check whether token and user exist
+      if (!token || !user) {
+        throw new Error("Invalid server response. Please try again.");
+      }
 
-    // Navigate according to role
-    if (user.role === "admin") {
-      navigate("/admin-dashboard");
-    } else if (user.role === "employee") {
-      navigate("/Employee-dashboard");
-    } else {
-      setError("Invalid user role!");
+      // Step 6: Store login details
+      localStorage.setItem("token", token);
+      localStorage.setItem("loggedInUser", JSON.stringify(user));
+
+      // Step 7: Navigate according to user role
+      if (user.role === "admin") {
+        navigate("/admin-dashboard");
+      } else if (user.role === "employee") {
+        navigate("/employee-dashboard");
+      } else {
+        localStorage.removeItem("token");
+        localStorage.removeItem("loggedInUser");
+        setError("Invalid user role!");
+      }
+
+    } catch (error) {
+      // Step 8: Display login error
+      setError(
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed. Please try again."
+      );
+
+    } finally {
+      // Step 9: Stop loading
+      setLoading(false);
     }
   };
 
@@ -69,7 +86,7 @@ function Login() {
             <label htmlFor="email">Email Address</label>
             <input
               id="email"
-               name="email"
+              name="email"
               type="email"
               placeholder="Enter your email"
               value={email}
@@ -84,7 +101,7 @@ function Login() {
             <div className="password-wrapper">
               <input
                 id="password"
-                 name="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
@@ -95,9 +112,7 @@ function Login() {
               <button
                 type="button"
                 className="toggle-password"
-                onClick={() =>
-                  setShowPassword(!showPassword)
-                }
+                onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -109,9 +124,7 @@ function Login() {
               <input
                 type="checkbox"
                 checked={rememberMe}
-                onChange={(e) =>
-                  setRememberMe(e.target.checked)
-                }
+                onChange={(e) => setRememberMe(e.target.checked)}
               />
               Remember me
             </label>
@@ -133,8 +146,9 @@ function Login() {
           <button
             type="submit"
             className="login-button"
+            disabled={loading}
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
 
         </form>
