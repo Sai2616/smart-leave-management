@@ -24,7 +24,7 @@ const {
 
 // Apply for leave
 // POST /api/leaves
-router.post("/", protect, applyLeave);
+router.post("/apply", protect, applyLeave);
 
 // Get the logged-in user's leave requests
 // GET /api/leaves/my

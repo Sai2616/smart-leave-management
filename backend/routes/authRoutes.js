@@ -7,16 +7,12 @@ const protect=require("../middleware/authMiddleware")
 const{
     registerUser,
     loginUser,
+    getMyProfile
 }= require("../controllers/authController")
 
 router.post("/register",registerUser);
 router.post("/login",loginUser);
 
-router.get("/profile",protect,(req,res)=>{
-    res.json({
-        message:"Protected route ",
-        user:req.user
-    })
-})
+router.get("/profile", protect, getMyProfile);
 
 module.exports=router

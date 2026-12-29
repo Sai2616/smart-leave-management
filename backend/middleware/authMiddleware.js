@@ -1,30 +1,28 @@
-const jwt=require("jsonwebtoken")
+const jwt = require("jsonwebtoken");
 
-const protect=async(req,res,next)=>{
-    try{
-        if(req.headers.authorization && req.headers.authorization.startsWith("Bearer")){
-            const token=req.headers.authorization.split(" ")[1];
-            const decoded= jwt.verify(token,process.env.JWT_SECRET);
+const protect = (req, res, next) => {
+  try {
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer ")
+    ) {
+      const token = req.headers.authorization.split(" ")[1];
 
-            req.user=decoded;
-            next();
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        }
-        else{
-            res.status(401).json({
-                message:"Not authorized"
-            })  
-        }
-
-
+      req.user = decoded;
+      return next();
     }
-    catch(error){
-        console.log(error);
-        res.status(401).json({
-            message:"invalid token"
-        })
-    }
-}
 
+    return res.status(401).json({
+      message: "Not authorized, no token"
+    });
 
-module.exports=protect
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token"
+    });
+  }
+};
+
+module.exports = protect;
